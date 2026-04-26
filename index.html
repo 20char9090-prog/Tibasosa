@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cafetería - Control de Cuentas</title>
+  <meta name="description" content="Sistema de control de cuentas para cafetería. Gestiona clientes, consumos y abonos fácilmente.">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="header">
+      <div class="header-brand">
+        <div class="brand-icon"><i class="fas fa-coffee"></i></div>
+        <div>
+          <div class="brand-name">Sistema de Cafetería</div>
+          <div class="brand-sub">Control de Cuentas</div>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="stat-card">
+          <div class="stat-label"><i class="fas fa-users"></i> Clientes</div>
+          <div class="stat-value" id="statClientes">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label"><i class="fas fa-clock"></i> Cuentas Activas</div>
+          <div class="stat-value" id="statActivas">0</div>
+        </div>
+        <div class="stat-card highlight">
+          <div class="stat-label"><i class="fas fa-dollar-sign"></i> Por Cobrar</div>
+          <div class="stat-value" id="statCobrar">$0</div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" onclick="showTab(event,'clientes')" id="tab-clientes">
+        <i class="fas fa-users"></i><span>Clientes</span>
+      </button>
+      <button class="tab" onclick="showTab(event,'consumos')" id="tab-consumos">
+        <i class="fas fa-receipt"></i><span>Consumos</span>
+      </button>
+      <button class="tab" onclick="showTab(event,'abonos')" id="tab-abonos">
+        <i class="fas fa-hand-holding-usd"></i><span>Abonos</span>
+      </button>
+      <button class="tab" onclick="showTab(event,'reportes')" id="tab-reportes">
+        <i class="fas fa-chart-bar"></i><span>Reportes</span>
+      </button>
+    </nav>
+
+    <main class="main">
+      <!-- CLIENTES -->
+      <section id="clientes" class="section active">
+        <div class="card">
+          <div class="card-title"><i class="fas fa-user-plus"></i> Nuevo Cliente</div>
+          <div class="form-row">
+            <div class="field">
+              <label for="cliNombre">Nombre Completo *</label>
+              <input id="cliNombre" type="text" placeholder="Ej: Juan Pérez">
+            </div>
+            <div class="field">
+              <label for="cliTel">Teléfono</label>
+              <input id="cliTel" type="tel" placeholder="3001234567">
+            </div>
+            <div class="field">
+              <label for="cliDir">Dirección</label>
+              <input id="cliDir" type="text" placeholder="Calle 10 #5-20">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="guardarCliente()">
+            <i class="fas fa-save"></i> Guardar Cliente
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fas fa-list"></i> Lista de Clientes</div>
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input id="buscarCliente" type="text" placeholder="Buscar cliente por nombre o teléfono..." oninput="renderClientes()">
+          </div>
+          <div id="listaClientes" class="grid"></div>
+        </div>
+      </section>
+
+      <!-- CONSUMOS -->
+      <section id="consumos" class="section">
+        <div class="card">
+          <div class="card-title"><i class="fas fa-shopping-cart"></i> Registrar Consumo</div>
+          <div class="field">
+            <label for="selConsumo">Cliente *</label>
+            <select id="selConsumo"></select>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="montoConsumo">Monto ($) *</label>
+              <input id="montoConsumo" type="number" min="1" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field">
+              <label for="fechaConsumo">Fecha *</label>
+              <input id="fechaConsumo" type="datetime-local">
+            </div>
+          </div>
+          <div class="field">
+            <label for="descConsumo">Descripción del Consumo *</label>
+            <textarea id="descConsumo" rows="3" placeholder="Ej: 2 cafés, 1 almuerzo, 3 gaseosas..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="guardarConsumo()">
+            <i class="fas fa-plus-circle"></i> Registrar Consumo
+          </button>
+        </div>
+        <div class="alert alert-info">
+          <i class="fas fa-info-circle"></i>
+          <span><strong>Nota:</strong> Los consumos se acumulan en la cuenta del cliente. El saldo se actualiza automáticamente.</span>
+        </div>
+      </section>
+
+      <!-- ABONOS -->
+      <section id="abonos" class="section">
+        <div class="card">
+          <div class="card-title"><i class="fas fa-money-bill-wave"></i> Registrar Abono / Pago</div>
+          <div class="field">
+            <label for="selAbono">Cliente *</label>
+            <select id="selAbono"></select>
+          </div>
+          <div class="field" id="saldoClienteInfo" style="display:none">
+            <div class="saldo-info"></div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="montoAbono">Monto del Abono ($) *</label>
+              <input id="montoAbono" type="number" min="1" step="0.01" placeholder="0.00">
+            </div>
+            <div class="field">
+              <label for="fechaAbono">Fecha *</label>
+              <input id="fechaAbono" type="datetime-local">
+            </div>
+          </div>
+          <div class="field">
+            <label for="descAbono">Descripción / Concepto</label>
+            <textarea id="descAbono" rows="2" placeholder="Ej: Pago parcial, Abono semana 1..."></textarea>
+          </div>
+          <button class="btn btn-success" onclick="guardarAbono()">
+            <i class="fas fa-check-circle"></i> Registrar Abono
+          </button>
+        </div>
+        <div class="alert alert-success">
+          <i class="fas fa-info-circle"></i>
+          <span><strong>Importante:</strong> Los abonos reducen el saldo pendiente del cliente.</span>
+        </div>
+      </section>
+
+      <!-- REPORTES -->
+      <section id="reportes" class="section">
+        <div class="card summary-card">
+          <div class="card-title"><i class="fas fa-chart-bar"></i> Resumen General</div>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <div class="s-icon blue"><i class="fas fa-shopping-bag"></i></div>
+              <div class="s-label">Total Consumos</div>
+              <div class="s-value" id="rTotalConsumos">$0</div>
+            </div>
+            <div class="summary-item">
+              <div class="s-icon green"><i class="fas fa-hand-holding-usd"></i></div>
+              <div class="s-label">Total Abonos</div>
+              <div class="s-value" id="rTotalAbonos">$0</div>
+            </div>
+            <div class="summary-item">
+              <div class="s-icon red"><i class="fas fa-exclamation-circle"></i></div>
+              <div class="s-label">Saldo Pendiente</div>
+              <div class="s-value danger" id="rSaldo">$0</div>
+            </div>
+            <div class="summary-item">
+              <div class="s-icon orange"><i class="fas fa-user-clock"></i></div>
+              <div class="s-label">Clientes con Deuda</div>
+              <div class="s-value" id="rDeudores">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fas fa-history"></i> Historial de Transacciones</div>
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input id="buscarTx" type="text" placeholder="Buscar por cliente o descripción..." oninput="renderTransacciones()">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Cliente</th>
+                  <th>Tipo</th>
+                  <th>Descripción</th>
+                  <th>Monto</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="txBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Estado de Cuenta -->
+  <div class="modal" id="modalCuenta" onclick="closeModalOutside(event,'modalCuenta')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2><i class="fas fa-file-alt"></i> Estado de Cuenta</h2>
+        <button class="modal-close" onclick="closeModal('modalCuenta')"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="contenidoCuenta"></div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Imprimir</button>
+        <button class="btn btn-secondary" onclick="closeModal('modalCuenta')"><i class="fas fa-times"></i> Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Editar Transacción -->
+  <div class="modal" id="modalEdit" onclick="closeModalOutside(event,'modalEdit')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2><i class="fas fa-edit"></i> Editar Transacción</h2>
+        <button class="modal-close" onclick="closeModal('modalEdit')"><i class="fas fa-times"></i></button>
+      </div>
+      <input type="hidden" id="editId">
+      <div class="field">
+        <label for="editDesc">Descripción</label>
+        <textarea id="editDesc" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="editMonto">Monto ($)</label>
+          <input id="editMonto" type="number" min="1" step="0.01">
+        </div>
+        <div class="field">
+          <label for="editFecha">Fecha</label>
+          <input id="editFecha" type="datetime-local">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" onclick="guardarEdit()"><i class="fas fa-save"></i> Guardar Cambios</button>
+        <button class="btn btn-secondary" onclick="closeModal('modalEdit')"><i class="fas fa-times"></i> Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
